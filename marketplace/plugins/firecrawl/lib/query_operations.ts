@@ -10,8 +10,14 @@ function parseValue(value: unknown, errorMessage: string): any {
   return typeof value === 'string' ? parseJson(value, errorMessage) : value;
 }
 
-function parseLimit(limit?: string): number {
-  if (!limit) return undefined;
+// Firecrawl's own crawl limit defaults to 10,000 pages, which would let the
+// simplest query enqueue a 10,000 credit crawl, so a crawl always sends a limit.
+const DEFAULT_CRAWL_LIMIT = 50;
+
+function parseLimit(limit?: string, defaultLimit?: number): number {
+  // Only an omitted field falls back to the default — a `0` is a real value and
+  // has to be rejected rather than silently ignored.
+  if (limit === undefined || limit === null || limit === '') return defaultLimit;
 
   const parsedLimit = Number(limit);
   if (!Number.isInteger(parsedLimit) || parsedLimit <= 0) {
@@ -70,7 +76,7 @@ export async function startCrawl(firecrawl: Firecrawl, options: QueryOptions): P
   }
 
   return await firecrawl.startCrawl(url, {
-    limit: parseLimit(limit),
+    limit: parseLimit(limit, DEFAULT_CRAWL_LIMIT),
     ...parseValue(options.options, 'Crawl options should be a JSON object'),
   });
 }

@@ -142,7 +142,7 @@
         "label": "Limit",
         "key": "limit",
         "type": "codehinter",
-        "description": "Enter the maximum number of pages to crawl",
+        "description": "Enter the maximum number of pages to crawl. Defaults to 50, and each page crawled costs a credit.",
         "placeholder": "50",
         "height": "36px"
       },

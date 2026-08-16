@@ -11,13 +11,16 @@ Before following this guide, it is assumed that you have already completed the p
 
 ## Connection
 
-To connect with Firecrawl, the following credential is required:
+To connect with Firecrawl, the following credentials are used:
 
-- **API Key**: API key for Firecrawl can be generated from the [Firecrawl dashboard](https://www.firecrawl.dev/app/api-keys).
+- **API Key**: API key for Firecrawl can be generated from the [Firecrawl dashboard](https://www.firecrawl.dev/app/api-keys). Required when using Firecrawl Cloud. It can be left empty for a [self-hosted](https://docs.firecrawl.dev/contributing/self-host) instance, which runs without authentication by default.
+- **API URL** (optional): Defaults to `https://api.firecrawl.dev`. Set it only to point the datasource at a self-hosted Firecrawl instance, for example `http://localhost:3002`.
 
-The following field is optional:
+:::info
+A custom **API URL** is only available on self-hosted ToolJet — on ToolJet Cloud the datasource always talks to Firecrawl Cloud. Custom URLs are also checked against ToolJet's SSRF rules, which block loopback and cloud metadata addresses: reach a local instance via its hostname (`http://localhost:3002`) rather than `http://127.0.0.1:3002`.
+:::
 
-- **API URL**: Defaults to `https://api.firecrawl.dev`. Set it only if you want to point the datasource at a self-hosted Firecrawl instance.
+Testing the connection calls Firecrawl's credit usage endpoint, or — when a custom **API URL** is set — the readiness endpoint of that instance, which needs no API key.
 
 ## Supported Operations
 
@@ -117,8 +120,8 @@ Use this operation to start crawling a site. Crawls run asynchronously: this ope
 
 **Optional Parameters**
 
-- **Limit:** Maximum number of pages to crawl.
-- **Options:** JSON object of any other [crawl option](https://docs.firecrawl.dev/features/crawl), for example `{ "includePaths": ["^/blog/.*$"], "maxDiscoveryDepth": 2 }`.
+- **Limit:** Maximum number of pages to crawl. Defaults to **50**. Each page crawled costs a credit, so this default is deliberately lower than Firecrawl's own default of 10,000 pages — raise it when you want a bigger crawl.
+- **Options:** JSON object of any other [crawl option](https://docs.firecrawl.dev/features/crawl), for example `{ "includePaths": ["^/blog/.*$"], "maxDiscoveryDepth": 2 }`. A `limit` set here takes precedence over the **Limit** field.
 
 <details id="tj-dropdown">
 <summary>**Example Response**</summary>

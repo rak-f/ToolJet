@@ -28,7 +28,7 @@
       "key": "apiKey",
       "type": "password",
       "description": "Enter your Firecrawl API key",
-      "helpText": "An <a href='https://www.firecrawl.dev/app/api-keys' target='_blank' rel='noreferrer'>API key</a> to authenticate the requests.",
+      "helpText": "An <a href='https://www.firecrawl.dev/app/api-keys' target='_blank' rel='noreferrer'>API key</a> to authenticate the requests. Required for Firecrawl Cloud, and optional for a self-hosted instance that runs without authentication.",
       "encrypted": true
     },
     "apiUrl": {
@@ -36,10 +36,8 @@
       "key": "apiUrl",
       "type": "text",
       "description": "Enter your Firecrawl API URL (optional)",
-      "helpText": "Defaults to https://api.firecrawl.dev. Set this only to point at a <a href='https://docs.firecrawl.dev' target='_blank' rel='noreferrer'>self-hosted Firecrawl</a> instance."
+      "helpText": "Defaults to https://api.firecrawl.dev. Set this only to point at a <a href='https://docs.firecrawl.dev/contributing/self-host' target='_blank' rel='noreferrer'>self-hosted Firecrawl</a> instance. Not available on ToolJet Cloud."
     }
   },
-  "required": [
-    "apiKey"
-  ]
+  "required": []
 }

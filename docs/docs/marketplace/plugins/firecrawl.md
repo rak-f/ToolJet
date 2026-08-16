@@ -121,7 +121,7 @@ Use this operation to start crawling a site. Crawls run asynchronously: this ope
 **Optional Parameters**
 
 - **Limit:** Maximum number of pages to crawl. Defaults to **50**. Each page crawled costs a credit, so this default is deliberately lower than Firecrawl's own default of 10,000 pages — raise it when you want a bigger crawl.
-- **Options:** JSON object of any other [crawl option](https://docs.firecrawl.dev/features/crawl), for example `{ "includePaths": ["^/blog/.*$"], "maxDiscoveryDepth": 2 }`. A `limit` set here takes precedence over the **Limit** field.
+- **Options:** JSON object of any other [crawl option](https://docs.firecrawl.dev/features/crawl), for example `{ "includePaths": ["^/blog/.*$"], "maxDiscoveryDepth": 2 }`. A `limit` set here takes precedence over the **Limit** field, but it is validated the same way and cannot remove the cap — a crawl always sends a limit.
 
 <details id="tj-dropdown">
 <summary>**Example Response**</summary>

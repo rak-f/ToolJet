@@ -14,12 +14,14 @@ function parseValue(value: unknown, errorMessage: string): any {
 // simplest query enqueue a 10,000 credit crawl, so a crawl always sends a limit.
 const DEFAULT_CRAWL_LIMIT = 50;
 
-function parseLimit(limit?: string, defaultLimit?: number): number {
+function parseLimit(limit?: unknown, defaultLimit?: number): number {
   // Only an omitted field falls back to the default — a `0` is a real value and
   // has to be rejected rather than silently ignored.
   if (limit === undefined || limit === null || limit === '') return defaultLimit;
 
-  const parsedLimit = Number(limit);
+  // Anything that isn't a number or a numeric string is rejected outright,
+  // rather than letting Number() coerce it (`Number(true)` would pass as 1).
+  const parsedLimit = typeof limit === 'number' || typeof limit === 'string' ? Number(limit) : NaN;
   if (!Number.isInteger(parsedLimit) || parsedLimit <= 0) {
     throw new Error('Limit must be a positive integer');
   }
@@ -47,10 +49,12 @@ export async function search(firecrawl: Firecrawl, options: QueryOptions): Promi
     throw new Error('Query is required');
   }
 
+  const searchOptions = parseValue(options.options, 'Search options should be a JSON object');
+
   return await firecrawl.search(query, {
     sources: parseValue(sources, 'Sources should be a JSON array'),
-    limit: parseLimit(limit),
-    ...parseValue(options.options, 'Search options should be a JSON object'),
+    ...searchOptions,
+    limit: parseLimit(searchOptions?.limit ?? limit),
   });
 }
 
@@ -61,10 +65,12 @@ export async function map(firecrawl: Firecrawl, options: QueryOptions): Promise<
     throw new Error('URL is required');
   }
 
+  const mapOptions = parseValue(options.options, 'Map options should be a JSON object');
+
   return await firecrawl.map(url, {
     search: searchTerm || undefined,
-    limit: parseLimit(limit),
-    ...parseValue(options.options, 'Map options should be a JSON object'),
+    ...mapOptions,
+    limit: parseLimit(mapOptions?.limit ?? limit),
   });
 }
 
@@ -75,9 +81,14 @@ export async function startCrawl(firecrawl: Firecrawl, options: QueryOptions): P
     throw new Error('URL is required');
   }
 
+  const crawlOptions = parseValue(options.options, 'Crawl options should be a JSON object');
+
+  // The limit is assigned last so the options field cannot drop it: the SDK
+  // omits a null limit from the request, which would hand the crawl back to
+  // Firecrawl's own 10,000 page default.
   return await firecrawl.startCrawl(url, {
-    limit: parseLimit(limit, DEFAULT_CRAWL_LIMIT),
-    ...parseValue(options.options, 'Crawl options should be a JSON object'),
+    ...crawlOptions,
+    limit: parseLimit(crawlOptions?.limit ?? limit, DEFAULT_CRAWL_LIMIT),
   });
 }
 

@@ -79,6 +79,12 @@ describe('search', () => {
       'Limit must be a positive integer'
     );
   });
+
+  it('validates a limit supplied through the options field', async () => {
+    await expect(
+      search(stubClient(), query({ query: 'tooljet', options: '{ "limit": 0 }' }))
+    ).rejects.toThrow('Limit must be a positive integer');
+  });
 });
 
 describe('map', () => {
@@ -128,6 +134,47 @@ describe('startCrawl', () => {
     await startCrawl(client, query({ url: 'https://example.com', options: '{ "limit": 200 }' }));
 
     expect(client.startCrawl).toHaveBeenCalledWith('https://example.com', { limit: 200 });
+  });
+
+  // The SDK omits a null limit from the request, so a null coming through the
+  // options field would restore Firecrawl's 10,000 page default.
+  it('keeps the default when the options field nulls the limit', async () => {
+    const client = stubClient();
+
+    await startCrawl(client, query({ url: 'https://example.com', options: '{ "limit": null }' }));
+
+    expect(client.startCrawl).toHaveBeenCalledWith('https://example.com', { limit: 50 });
+  });
+
+  it('falls back to the limit field when the options field nulls the limit', async () => {
+    const client = stubClient();
+
+    await startCrawl(client, query({ url: 'https://example.com', limit: '7', options: '{ "limit": null }' }));
+
+    expect(client.startCrawl).toHaveBeenCalledWith('https://example.com', { limit: 7 });
+  });
+
+  it.each([[0], ['0'], [-1], [1.5], ['abc'], [true]])(
+    'validates a limit of %p supplied through the options field',
+    async (limit) => {
+      const client = stubClient();
+
+      await expect(
+        startCrawl(client, query({ url: 'https://example.com', options: JSON.stringify({ limit }) }))
+      ).rejects.toThrow('Limit must be a positive integer');
+      expect(client.startCrawl).not.toHaveBeenCalled();
+    }
+  );
+
+  it('keeps other options while pinning the limit', async () => {
+    const client = stubClient();
+
+    await startCrawl(
+      client,
+      query({ url: 'https://example.com', options: '{ "maxDiscoveryDepth": 2, "limit": null }' })
+    );
+
+    expect(client.startCrawl).toHaveBeenCalledWith('https://example.com', { maxDiscoveryDepth: 2, limit: 50 });
   });
 
   it.each([['0'], [0]])('rejects a limit of %p rather than treating it as unset', async (limit) => {
